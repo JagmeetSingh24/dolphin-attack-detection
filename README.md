@@ -1,14 +1,14 @@
 # Detecting an Inaudible Voice-Command Attack (DolphinAttack)
 
 A bench reproduction of the DolphinAttack, in which an inaudible ultrasonic
-signal makes a microphone "hear" a command, a MATLAB model of the resulting
+signal makes a microphone "hear" a command, a MATLAB sketch of the expected
 spectrum, and a passive RC high-pass filter that separates the ultrasonic attack
 signal from normal speech.
 
 CURE lab, Computer Engineering, Fall 2025. I did this lab on my own. The lab
 provided the attack setup (the ultrasonic speaker driving the microphone); I
-designed and built the high-pass filter and the countermeasure, and wrote the
-MATLAB model of the spectrum (`DolphinAttack.m`).
+designed and built the high-pass filter and the countermeasure, and wrote a
+MATLAB sketch of the expected spectrum (`DolphinAttack.m`).
 
 ![Bench signal chain](docs/signal-chain.svg)
 
@@ -49,11 +49,37 @@ This lab had three parts:
 
 ![RC high-pass filter schematic](docs/hpf-schematic.svg)
 
-## MATLAB model of the spectrum
+## Why the microphone produces the 5 kHz tone
 
-`DolphinAttack.m` models the microphone output: a 30 kHz carrier amplitude-modulated
-by a 5 kHz tone, plus the demodulated 5 kHz component, and plots the single-sided
-FFT magnitude in dB.
+A perfectly linear microphone would pass only the ultrasonic components. The
+attack works because real microphones are slightly nonlinear. With a small
+second-order term:
+
+```
+y = x + a2·x²,   where   x = (1 + m·cos ωm·t)·sin ωc·t
+low-frequency part of a2·x² = a2·[ (1/2 + m²/4) + m·cos ωm·t + (m²/4)·cos 2ωm·t ]
+```
+
+The square-law term demodulates the envelope: a 5 kHz component with amplitude
+`a2·m` and a 10 kHz harmonic with amplitude `a2·m²/4`. With m = 2:
+
+```
+5 kHz amplitude  = a2·m     = a2·2
+10 kHz amplitude = a2·m²/4  = a2·1
+ratio = 1/2  →  20·log10(1/2) ≈ −6 dB
+```
+
+So this model predicts a 10 kHz harmonic about 6 dB below the 5 kHz tone.
+Checking that against a scope capture of the microphone output before the filter
+is a next step.
+
+## MATLAB sketch of the expected spectrum
+
+`DolphinAttack.m` draws the spectrum I expected at the microphone output: a 30 kHz
+carrier amplitude-modulated by a 5 kHz tone, plus a 5 kHz term, as a single-sided
+FFT in dB. It's a sketch rather than a model: the 5 kHz term is added directly at
+a fixed amplitude of 0.707 instead of being derived from the microphone's
+nonlinearity.
 
 To run it, open `DolphinAttack.m` in MATLAB and click **Run** (or type
 `DolphinAttack` in the Command Window). It plots the spectrum from 0 to 50 kHz,
@@ -74,6 +100,10 @@ Why `m = 2` gives three equal ultrasonic peaks:
 (1 + m·cos 2πfm·t)·sin 2πfc·t = sin 2πfc·t + (m/2)·[sin 2π(fc + fm)t + sin 2π(fc − fm)t]
 m = 2  →  each sideband amplitude = m/2 = 1, the same as the carrier
 ```
+
+Strictly, m = 2 is overmodulation: the envelope 1 + 2·cos ωm·t goes negative for
+part of each cycle. The spectrum math still holds, and I chose m = 2 so the
+carrier and sidebands come out the same height, matching the equal-height peaks I saw.
 
 ## Filter design
 
@@ -106,10 +136,10 @@ network it has no gain.
 ## Results
 
 **Attack simulation:** the microphone output contained a 5 kHz baseband
-component plus three peaks in the 30 kHz range. The MATLAB model shows the same
-structure:
+component plus three peaks in the 30 kHz range. The MATLAB sketch draws the same
+structure (a sketch, not a measurement):
 
-![Modeled spectrum with 5, 25, 30 and 35 kHz components](docs/fft-5-25-30-35khz.png)
+![Expected spectrum with 5, 25, 30 and 35 kHz components](docs/fft-5-25-30-35khz.png)
 
 **Filter:** the circuit responded strongly to the high-frequency signal and
 ignored normal speech, so it can tell when ultrasonic energy is present. The
@@ -120,8 +150,26 @@ sit at 30.0 kHz and 35.1 kHz.
 
 **Countermeasure:** driving a second speaker from the filter output did not
 work. The filter output was only **6.4 mV RMS**, which had little to no effect
-on the microphone compared with the attack signal. A passive RC network can
-detect the attack but can't supply the power to fight it.
+on the microphone compared with the attack signal. A passive RC filter has no
+gain, and it can't drive a load. Its output impedance at 30 kHz is several
+kilohms (assuming the microphone module drives it from a low impedance):
+
+```
+Xc     = 1 / (2πfC) = 1 / (2π × 30 kHz × 680 pF) ≈ 7.8 kΩ
+|Zout| = R·Xc / sqrt(R² + Xc²) = (22 kΩ × 7.8 kΩ) / sqrt(22² + 7.8²) kΩ ≈ 7.4 kΩ
+```
+
+A speaker across the resistor sits in parallel with it, which pulls the output
+down and raises the cutoff. The speaker's impedance at 30 kHz depends on the
+part; for example, a piezo transducer of about 3 kΩ gives:
+
+```
+R_eff    = R ∥ RL = (22 kΩ × 3 kΩ) / (22 kΩ + 3 kΩ) ≈ 2.64 kΩ
+f_cutoff = 1 / (2π × 2.64 kΩ × 680 pF) ≈ 88.7 kHz
+```
+
+That puts the 25–35 kHz attack band below the new cutoff (gain at 30 kHz drops
+from −0.5 dB to about −9.9 dB). An 8 Ω speaker would be about −60 dB at 30 kHz.
 
 | Filter on the breadboard | Countermeasure setup |
 | --- | --- |
@@ -130,18 +178,23 @@ detect the attack but can't supply the power to fight it.
 ## Limitations and next steps
 
 - I ran out of lab time before building a complete defense.
-- The filter output needs gain before it can drive anything. Next I would add an
-  op-amp stage after the filter, or use a digital down-converter, either to
-  disrupt the attack or to shift it down so it becomes audible to people nearby.
+- The filter output needs a buffer and gain before it can drive anything. Next I
+  would put an op-amp stage between the filter and the speaker: its high input
+  impedance wouldn't load the filter or shift its cutoff, and its low output
+  impedance and gain could drive a transducer. A digital down-converter is the
+  other option, either to disrupt the attack or to shift it down so it becomes
+  audible to people nearby.
+- Capture the microphone output before the filter to check the predicted 10 kHz
+  harmonic.
 
 ## Files
 
 | Path | What it is |
 | --- | --- |
-| `DolphinAttack.m` | MATLAB model of the microphone output spectrum |
+| `DolphinAttack.m` | MATLAB sketch of the expected microphone output spectrum |
 | `docs/signal-chain.svg` | Block diagram of the bench setup |
 | `docs/hpf-schematic.svg` | RC high-pass filter schematic |
-| `docs/fft-5-25-30-35khz.png` | Spectrum from the MATLAB model (5, 25, 30, 35 kHz) |
+| `docs/fft-5-25-30-35khz.png` | Expected spectrum drawn by the MATLAB sketch (5, 25, 30, 35 kHz) |
 | `docs/scope-fft-after-hpf.jpg` | Oscilloscope FFT after the high-pass filter |
 | `docs/hpf-breadboard.jpg` | Photo of the filter on the breadboard |
 | `docs/countermeasure-setup.jpg` | Photo of the countermeasure setup |
