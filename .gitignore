@@ -1,0 +1,8 @@
+# macOS / editor files
+.DS_Store
+__MACOSX/
+.vscode/
+.idea/
+
+# MATLAB autosave files
+*.asv
