@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 520 210" role="img" aria-labelledby="hp-title" xmlns="http://www.w3.org/2000/svg" width="520" height="210"><style>
+text{font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:13px;fill:#1c1b19}
+.t-title{font-weight:650;font-size:14px}.t-small{fill:#5d5a53;font-size:11.5px}
+.blk{fill:#f2efe8;stroke:#1c1b19;stroke-width:1.2}.new{fill:#f6e6d5;stroke:#a4520f;stroke-width:1.8}
+.w{stroke:#5d5a53;stroke-width:1.4;fill:none}.ah{fill:#5d5a53}.sch{stroke:#1c1b19;stroke-width:2;fill:none}
+.dash{stroke:#a4520f;stroke-width:1.6;fill:none;stroke-dasharray:6 5}
+</style><rect width="520" height="210" fill="#ffffff"/>
+            <title id="hp-title">RC high-pass filter: 680 pF series capacitor, 22 kilohm resistor to ground</title>
+            <circle class="sch" cx="40" cy="60" r="5"/>
+            <text class="t-small" x="40" y="40" text-anchor="middle">from mic</text>
+            <path class="sch" d="M45,60 H160"/>
+            <path class="sch" d="M160,35 V85 M174,35 V85"/>
+            <text class="t-title" x="167" y="25" text-anchor="middle">C = 680 pF</text>
+            <path class="sch" d="M174,60 H440"/>
+            <circle cx="290" cy="60" r="4" fill="#1c1b19"/>
+            <circle class="sch" cx="445" cy="60" r="5"/>
+            <text class="t-small" x="445" y="40" text-anchor="middle">to scope</text>
+            <path class="sch" d="M290,60 V90 l-10,6 l20,10 l-20,10 l20,10 l-20,10 l20,10 l-10,6 V180"/>
+            <text class="t-title" x="315" y="140">R = 22 kΩ</text>
+            <path class="sch" d="M270,180 H310 M278,188 H302 M286,196 H294"/>
+          </svg>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 960 300" role="img" aria-labelledby="sc-title sc-desc" xmlns="http://www.w3.org/2000/svg" width="960" height="300"><style>
+text{font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:13px;fill:#1c1b19}
+.t-title{font-weight:650;font-size:14px}.t-small{fill:#5d5a53;font-size:11.5px}
+.blk{fill:#f2efe8;stroke:#1c1b19;stroke-width:1.2}.new{fill:#f6e6d5;stroke:#a4520f;stroke-width:1.8}
+.w{stroke:#5d5a53;stroke-width:1.4;fill:none}.ah{fill:#5d5a53}.sch{stroke:#1c1b19;stroke-width:2;fill:none}
+.dash{stroke:#a4520f;stroke-width:1.6;fill:none;stroke-dasharray:6 5}
+</style><rect width="960" height="300" fill="#ffffff"/>
+            <title id="sc-title">Bench signal chain for the attack simulation, filter, and countermeasure</title>
+            <desc id="sc-desc">A 30 kHz carrier amplitude-modulated by a 5 kHz tone drives an ultrasonic speaker. The sound reaches a microphone, whose output goes to an oscilloscope FFT. The microphone output also goes through an RC high-pass filter with a cutoff near 10.6 kHz, whose output goes to the oscilloscope and to a second speaker meant to interfere with the microphone. That output was only 6.4 mV RMS, too weak to interfere.</desc>
+            <defs>
+              <marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path class="ah" d="M0,0 L10,5 L0,10 z"/>
+              </marker>
+            </defs>
+
+            <rect class="blk" x="20" y="55" width="190" height="70" rx="4"/>
+            <text class="t-title" x="115" y="83" text-anchor="middle">Signal source</text>
+            <text class="t-small" x="115" y="103" text-anchor="middle">30 kHz carrier, AM by 5 kHz</text>
+
+            <rect class="blk" x="250" y="55" width="150" height="70" rx="4"/>
+            <text class="t-title" x="325" y="83" text-anchor="middle">Ultrasonic</text>
+            <text class="t-title" x="325" y="101" text-anchor="middle">speaker</text>
+
+            <rect class="blk" x="460" y="55" width="150" height="70" rx="4"/>
+            <text class="t-title" x="535" y="83" text-anchor="middle">Microphone</text>
+            <text class="t-small" x="535" y="103" text-anchor="middle">demodulates 5 kHz</text>
+
+            <rect class="blk" x="670" y="55" width="270" height="70" rx="4"/>
+            <text class="t-title" x="805" y="83" text-anchor="middle">Oscilloscope FFT (Part 1)</text>
+            <text class="t-small" x="805" y="103" text-anchor="middle">5 kHz + peaks at 25, 30, 35 kHz</text>
+
+            <path class="w" d="M210,90 H248" marker-end="url(#arr2)"/>
+            <path class="w" d="M400,90 H458" marker-end="url(#arr2)"/>
+            <text class="t-small" x="430" y="80" text-anchor="middle">air</text>
+            <path class="w" d="M610,90 H668" marker-end="url(#arr2)"/>
+
+            <rect class="new" x="460" y="195" width="150" height="70" rx="4"/>
+            <text class="t-title" x="535" y="223" text-anchor="middle">RC high-pass</text>
+            <text class="t-small" x="535" y="243" text-anchor="middle">cutoff ≈ 10.6 kHz</text>
+            <path class="w" d="M580,125 V193" marker-end="url(#arr2)"/>
+
+            <rect class="blk" x="670" y="195" width="270" height="70" rx="4"/>
+            <text class="t-title" x="805" y="223" text-anchor="middle">Oscilloscope FFT (Part 2)</text>
+            <text class="t-small" x="805" y="243" text-anchor="middle">ultrasonic band passes, speech rejected</text>
+            <path class="w" d="M610,230 H668" marker-end="url(#arr2)"/>
+
+            <rect class="new" x="250" y="195" width="150" height="70" rx="4"/>
+            <text class="t-title" x="325" y="223" text-anchor="middle">Second speaker</text>
+            <text class="t-small" x="325" y="243" text-anchor="middle">Part 3 countermeasure</text>
+            <path class="w" d="M460,230 H402" marker-end="url(#arr2)"/>
+
+            <path class="dash" d="M380,195 V155 H500 V127" marker-end="url(#arr2)"/>
+            <text class="t-small" x="300" y="150" text-anchor="middle">meant to disrupt the mic:</text>
+            <text class="t-small" x="300" y="166" text-anchor="middle">only 6.4 mV RMS</text>
+          </svg>
